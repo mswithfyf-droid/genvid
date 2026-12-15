@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>genvid · Entrar</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="login">
+  <form method="post" action="/login" class="login-card">
+    <h1>genvid</h1>
+    <p class="muted">Centro de control de vídeos</p>
+    <input type="password" name="password" placeholder="Contraseña" autofocus required />
+    <button type="submit">Entrar</button>
+    <p id="err" class="error" hidden>Contraseña incorrecta.</p>
+  </form>
+  <script>
+    if (new URLSearchParams(location.search).has('error')) document.getElementById('err').hidden = false;
+  </script>
+</body>
+</html>

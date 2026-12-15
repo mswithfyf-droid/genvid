@@ -24,3 +24,16 @@
 
 # playwright-cli snapshots, logs and screenshots
 **/.playwright-cli/
+
+node_modules/
+.env
+.env.*
+!.env.example
+# Datos locales: tokens de Google, estado de vídeos, logs
+data/*
+!data/.gitkeep
+# Configuración real (IDs de carpetas, prompt)
+config/models.json
+config/prompt.txt
+*.log
+.DS_Store

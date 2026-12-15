@@ -1,0 +1,88 @@
+:root {
+  --bg: #fafaf9;
+  --panel: #ffffff;
+  --line: #e7e5e4;
+  --text: #1c1917;
+  --muted: #78716c;
+  --accent: #1c1917;
+  --radius: 10px;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: inherit; text-decoration: none; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.error { color: #b91c1c; }
+.pad { padding: 16px; }
+
+button, .button {
+  font: inherit; font-size: 14px; cursor: pointer;
+  border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  padding: 8px 14px; border-radius: 8px; display: inline-block;
+}
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.ghost { background: transparent; color: var(--text); border-color: var(--line); }
+
+.topbar {
+  position: sticky; top: 0; z-index: 2;
+  display: flex; align-items: center; gap: 24px;
+  padding: 12px 24px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; letter-spacing: -.02em; }
+.tabs { display: flex; gap: 4px; }
+.tabs a { padding: 6px 14px; border-radius: 999px; color: var(--muted); font-weight: 500; }
+.tabs a.active { background: var(--accent); color: #fff; }
+.tabs a.missing { text-decoration: line-through; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.pill { font-size: 12px; color: var(--muted); border: 1px solid var(--line); padding: 4px 10px; border-radius: 999px; }
+
+.layout { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 57px); }
+.days { border-right: 1px solid var(--line); padding: 20px 12px; background: var(--panel); }
+.days h3 { margin: 0 12px 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.days ul { list-style: none; margin: 0; padding: 0; }
+.days li { display: flex; justify-content: space-between; align-items: center; border-radius: 8px; }
+.days li a { flex: 1; padding: 8px 12px; white-space: nowrap; }
+.days li a::first-letter { text-transform: uppercase; }
+.days li span { padding-right: 12px; }
+.days li.active { background: #f5f5f4; font-weight: 600; }
+#undated { margin: 16px 12px 0; }
+
+.content { padding: 24px 32px; }
+.content-head { display: flex; align-items: baseline; gap: 12px; }
+.content-head h2 { margin: 0; font-size: 22px; }
+.content-head h2::first-letter { text-transform: uppercase; }
+.notice { margin: 16px 0 0; padding: 12px 16px; border: 1px dashed var(--line); border-radius: var(--radius); font-size: 13px; color: var(--muted); }
+.notice ul { margin: 6px 0 0; padding-left: 18px; }
+
+.account h3 { margin: 28px 0 12px; font-size: 15px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.card video { width: 100%; aspect-ratio: 9 / 16; background: #0c0a09; display: block; object-fit: contain; }
+.card-body { padding: 10px 12px 12px; display: grid; gap: 8px; }
+.card-title { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-meta { display: flex; justify-content: space-between; align-items: center; }
+.card .generate { width: 100%; font-size: 13px; padding: 6px 10px; }
+
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #f5f5f4; color: var(--muted); }
+.badge[data-status="en_proceso"] { background: #dbeafe; color: #1d4ed8; }
+.badge[data-status="revision"] { background: #fef3c7; color: #b45309; }
+.badge[data-status="aprobado"] { background: #dcfce7; color: #15803d; }
+.badge[data-status="error"] { background: #fee2e2; color: #b91c1c; }
+
+.empty { max-width: 420px; margin: 120px auto; text-align: center; }
+
+body.login { display: grid; place-items: center; min-height: 100vh; }
+.login-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 32px; width: 320px; display: grid; gap: 12px; }
+.login-card h1 { margin: 0; }
+.login-card p { margin: 0; }
+.login-card input { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; }
+
+@media (max-width: 720px) {
+  .layout { grid-template-columns: 1fr; }
+  .days { border-right: 0; border-bottom: 1px solid var(--line); }
+  .content { padding: 16px; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}

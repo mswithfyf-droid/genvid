@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>genvid</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">genvid</span>
+    <nav id="models" class="tabs"></nav>
+    <div class="topbar-right">
+      <span id="drive-status" class="pill"></span>
+      <button id="refresh" class="ghost" title="Volver a leer Drive">Actualizar</button>
+    </div>
+  </header>
+
+  <div id="connect" class="empty" hidden>
+    <h2>Conecta Google Drive</h2>
+    <p class="muted">La web necesita permiso de lectura para listar y reproducir los vídeos.</p>
+    <a class="button" href="/auth/google">Conectar Google Drive</a>
+  </div>
+
+  <main id="app" class="layout" hidden>
+    <aside class="days">
+      <h3>Días</h3>
+      <ul id="day-list"></ul>
+      <div id="undated" class="muted small"></div>
+    </aside>
+    <section class="content">
+      <div class="content-head">
+        <h2 id="day-title"></h2>
+        <span id="day-count" class="muted"></span>
+      </div>
+      <div id="gen-notice" class="notice" hidden></div>
+      <div id="accounts"></div>
+    </section>
+  </main>
+
+  <template id="video-card">
+    <article class="card">
+      <video preload="none" controls playsinline></video>
+      <div class="card-body">
+        <div class="card-title"></div>
+        <div class="card-meta">
+          <span class="badge"></span>
+          <span class="muted small duration"></span>
+        </div>
+        <button class="generate" disabled>Generar con Higgsfield</button>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

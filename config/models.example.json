@@ -1,0 +1,21 @@
+{
+  "_comment": "Copia a config/models.json. folderId es opcional: si falta, se busca en la raíz de Drive una carpeta cuyo nombre empiece por folderName.",
+  "models": [
+    {
+      "id": "ibi",
+      "name": "IBI",
+      "folderName": "IVY",
+      "folderId": "",
+      "referenceFolderName": "REFERENCIA IVY",
+      "referenceFolderId": ""
+    },
+    {
+      "id": "coco",
+      "name": "Coco",
+      "folderName": "COCO",
+      "folderId": "",
+      "referenceFolderName": "REFERENCIA COCO",
+      "referenceFolderId": ""
+    }
+  ]
+}

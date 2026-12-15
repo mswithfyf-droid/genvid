@@ -1,0 +1,22 @@
+{
+  "name": "genvid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Centro de control para vídeos de Drive y generación con Higgsfield",
+  "type": "module",
+  "main": "server/index.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "demo": "DRIVE_MODE=mock node server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@googleapis/drive": "^28.0.0",
+    "cookie-session": "^2.1.1",
+    "dotenv": "^16.4.5",
+    "express": "^5.3.0",
+    "google-auth-library": "^11.4.1"
+  }
+}
