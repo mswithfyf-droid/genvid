@@ -31,6 +31,14 @@ export function loadPrompt() {
   return { text, version };
 }
 
+/** Criterios de revisión automática. null = todavía no definidos (revisión humana). */
+export function loadQualityCriteria() {
+  const file = path.join(ROOT, 'config/quality.json');
+  if (!fs.existsSync(file)) return null;
+  const q = readJson(file);
+  return Array.isArray(q.criteria) && q.criteria.length ? q : null;
+}
+
 const driveMode = process.env.DRIVE_MODE === 'mock' ? 'mock' : 'drive';
 
 export const config = {
@@ -47,7 +55,17 @@ export const config = {
   },
   higgsfield: {
     enabled: process.env.HIGGSFIELD_ENABLED === 'true',
+    // En modo demo se simula la generación para poder probar el flujo completo.
+    // GENERATION_MODE=simulado permite probar con Drive real todo el flujo
+    // (aprobar, sustituir, archivar) sin gastar créditos de Higgsfield.
+    simulate: driveMode === 'mock' || process.env.GENERATION_MODE === 'simulado',
     maxAttempts: Number(process.env.GENERATION_MAX_ATTEMPTS || 3),
+    keyId: process.env.HF_API_KEY_ID || '',
+    keySecret: process.env.HF_API_KEY_SECRET || '',
+    modelPath: process.env.HIGGSFIELD_MODEL_PATH || '',
+    params: (() => {
+      try { return JSON.parse(process.env.HIGGSFIELD_PARAMS || '{}'); } catch { return {}; }
+    })(),
   },
   models: loadModels(),
 };

@@ -6,12 +6,13 @@ import path from 'node:path';
 import { OAuth2Client } from 'google-auth-library';
 import { drive as driveApi } from '@googleapis/drive';
 
-// Solo lectura en esta primera versión. Cuando toque subir/sustituir vídeos
-// habrá que ampliar el scope y volver a conectar.
-export const SCOPES = ['https://www.googleapis.com/auth/drive.readonly'];
+// Lectura y escritura: hace falta para subir el vídeo aprobado, mover el
+// original a la carpeta de antiguos y renombrarlo. drive.file no sirve porque
+// solo da acceso a archivos creados por la propia app, y los Reels los sube el equipo.
+export const SCOPES = ['https://www.googleapis.com/auth/drive'];
 
 const FOLDER = 'application/vnd.google-apps.folder';
-const FILE_FIELDS = 'id,name,mimeType,size,createdTime,modifiedTime,videoMediaMetadata,thumbnailLink,parents';
+const FILE_FIELDS = 'id,name,mimeType,size,md5Checksum,createdTime,modifiedTime,videoMediaMetadata,thumbnailLink,parents';
 
 const esc = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
@@ -54,6 +55,11 @@ export function createGoogleDrive(config) {
   return {
     mode: 'drive',
     isConnected: () => Boolean(oauth.credentials?.refresh_token || oauth.credentials?.access_token),
+    /** true si el token guardado no incluye permiso de escritura (conexión antigua). */
+    needsWriteScope: () => {
+      const scope = oauth.credentials?.scope || '';
+      return Boolean(scope) && !scope.split(' ').includes(SCOPES[0]);
+    },
     authUrl: (state) =>
       oauth.generateAuthUrl({ access_type: 'offline', prompt: 'consent', scope: SCOPES, state }),
     async handleCallback(code) {
@@ -89,6 +95,39 @@ export function createGoogleDrive(config) {
         { responseType: 'stream', headers: range ? { Range: range } : {} },
       );
       return { status: res.status, headers: res.headers, stream: res.data };
+    },
+    async findOrCreateFolder(name, parentId) {
+      const found = await listAll(
+        `'${esc(parentId)}' in parents and mimeType='${FOLDER}' and name='${esc(name)}' and trashed=false`,
+        'id,name',
+      );
+      if (found[0]) return found[0];
+      const { data } = await drive.files.create({
+        requestBody: { name, mimeType: FOLDER, parents: [parentId] },
+        fields: 'id,name',
+        supportsAllDrives: true,
+      });
+      return data;
+    },
+    async uploadFile({ parentId, name, mimeType, stream, appProperties }) {
+      const { data } = await drive.files.create({
+        requestBody: { name, parents: [parentId], mimeType, appProperties },
+        media: { mimeType, body: stream },
+        fields: FILE_FIELDS,
+        supportsAllDrives: true,
+      });
+      return data;
+    },
+    async updateFile(fileId, { name, addParents, removeParents, appProperties }) {
+      const { data } = await drive.files.update({
+        fileId,
+        addParents,
+        removeParents,
+        requestBody: { ...(name ? { name } : {}), ...(appProperties ? { appProperties } : {}) },
+        fields: FILE_FIELDS,
+        supportsAllDrives: true,
+      });
+      return data;
     },
     async fetchThumbnail(fileId) {
       const file = await this.getFile(fileId);

@@ -61,13 +61,14 @@ export function createMockDrive(dataDir) {
       const p = prefix.trim().toLowerCase();
       return children(parentId).find((f) => isFolder(f) && f.name.trim().toLowerCase().startsWith(p)) || null;
     },
-    listFolders: async (parentId) => children(parentId).filter(isFolder),
-    listVideos: async (parentId) => children(parentId).filter((f) => f.mimeType.startsWith('video/')),
-    listImages: async (parentId) => children(parentId).filter((f) => f.mimeType.startsWith('image/')),
+    // Se devuelven copias, como hace la API real.
+    listFolders: async (parentId) => children(parentId).filter(isFolder).map((f) => ({ ...f })),
+    listVideos: async (parentId) => children(parentId).filter((f) => f.mimeType.startsWith('video/')).map((f) => ({ ...f })),
+    listImages: async (parentId) => children(parentId).filter((f) => f.mimeType.startsWith('image/')).map((f) => ({ ...f })),
     async getFile(fileId) {
       const f = nodes.get(fileId);
       if (!f) throw Object.assign(new Error('not found'), { code: 404 });
-      return f;
+      return { ...f };
     },
     async streamFile(_fileId, range) {
       if (localSample && fs.existsSync(localSample)) return streamLocal(localSample, range);
@@ -80,6 +81,36 @@ export function createMockDrive(dataDir) {
     },
     async fetchThumbnail() {
       return null;
+    },
+    needsWriteScope: () => false,
+    async findOrCreateFolder(name, parentId) {
+      const found = children(parentId).find((f) => isFolder(f) && f.name === name);
+      if (found) return { ...found };
+      const id = `mock_f${nodes.size + 1}_${Date.now().toString(36)}`;
+      const f = { id, name, mimeType: 'application/vnd.google-apps.folder', parents: [parentId], createdTime: new Date().toISOString() };
+      nodes.set(id, f);
+      return { ...f };
+    },
+    async uploadFile({ parentId, name, mimeType, stream, appProperties }) {
+      let bytes = 0;
+      for await (const chunk of stream) bytes += chunk.length; // se descarta: la demo reproduce siempre el vídeo de ejemplo
+      const id = `mock_u${nodes.size + 1}_${Date.now().toString(36)}`;
+      const f = {
+        id, name, mimeType, parents: [parentId], appProperties,
+        size: String(bytes), createdTime: new Date().toISOString(), modifiedTime: new Date().toISOString(),
+        videoMediaMetadata: { width: 1080, height: 1920, durationMillis: '7000' },
+      };
+      nodes.set(id, f);
+      return { ...f };
+    },
+    async updateFile(fileId, { name, addParents, removeParents, appProperties }) {
+      const f = nodes.get(fileId);
+      if (name) f.name = name;
+      if (appProperties) f.appProperties = { ...f.appProperties, ...appProperties };
+      if (addParents) f.parents = [addParents];
+      void removeParents;
+      f.modifiedTime = new Date().toISOString();
+      return { ...f };
     },
   };
 }

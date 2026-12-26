@@ -11,6 +11,9 @@ import { parseDayFolderName, dayLabel } from './dates.js';
 
 const TTL_MS = 60_000;
 
+// Carpeta, dentro de cada día, donde se guardan los originales sustituidos.
+export const ARCHIVE_FOLDER = 'ANTIGUOS';
+
 export function createCatalog(drive, models) {
   const cache = new Map();
   const knownDayFolders = new Map(); // dayFolderId -> { modelId, account, date }
@@ -90,15 +93,21 @@ export function createCatalog(drive, models) {
       const folders = await dayFoldersOf(modelId);
       const byDate = new Map();
       const undated = [];
-      for (const f of folders) {
-        if (!f.date) {
-          undated.push({ folder: f.name, account: f.account.name });
-          continue;
-        }
-        if (!byDate.has(f.date)) byDate.set(f.date, { date: f.date, label: dayLabel(f.date), accounts: [] });
-        byDate.get(f.date).accounts.push(f.account.name);
-      }
+      await Promise.all(
+        folders.map(async (f) => {
+          if (!f.date) {
+            undated.push({ folder: f.name, account: f.account.name });
+            return;
+          }
+          const videos = await cached(`videos:${f.id}`, () => drive.listVideos(f.id));
+          if (!byDate.has(f.date)) byDate.set(f.date, { date: f.date, label: dayLabel(f.date), accounts: [], videoIds: [] });
+          const d = byDate.get(f.date);
+          d.accounts.push({ name: f.account.name, count: videos.length });
+          d.videoIds.push(...videos.map((v) => v.id));
+        }),
+      );
       const days = [...byDate.values()].sort((a, b) => b.date.localeCompare(a.date));
+      for (const d of days) d.accounts.sort((a, b) => a.name.localeCompare(b.name, 'es'));
       return { days, undated };
     },
 
@@ -130,7 +139,12 @@ export function createCatalog(drive, models) {
     async referenceImages(modelId) {
       const model = await resolveModel(getModelConfig(modelId));
       if (!model.referenceFolderId) return [];
-      return drive.listImages(model.referenceFolderId);
+      return cached(`refs:${modelId}`, () => drive.listImages(model.referenceFolderId));
+    },
+
+    async isReferenceImage(modelId, fileId) {
+      const refs = await this.referenceImages(modelId);
+      return refs.some((r) => r.id === fileId);
     },
 
     /**
@@ -144,12 +158,24 @@ export function createCatalog(drive, models) {
       if (!knownDayFolders.has(parent)) {
         await Promise.all(models.map((m) => dayFoldersOf(m.id).catch(() => [])));
       }
-      const where = knownDayFolders.get(parent);
-      return where ? { file, ...where } : null;
+      let where = knownDayFolders.get(parent);
+      let archived = false;
+      if (!where && parent) {
+        // ¿Es un original sustituido, dentro de <día>/ANTIGUOS?
+        const folder = await drive.getFile(parent).catch(() => null);
+        if (folder?.name === ARCHIVE_FOLDER && knownDayFolders.has(folder.parents?.[0])) {
+          where = knownDayFolders.get(folder.parents[0]);
+          archived = true;
+        }
+      }
+      return where ? { file, ...where, dayFolderId: archived ? null : parent, archived } : null;
     },
 
     clearCache() {
       cache.clear();
+    },
+    invalidateFolder(folderId) {
+      cache.delete(`videos:${folderId}`);
     },
   };
 }

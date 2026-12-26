@@ -3,54 +3,116 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
   <title>genvid</title>
+  <link rel="preload" href="/fonts/instrument-sans/instrument-sans-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <span class="brand">genvid</span>
-    <nav id="models" class="tabs"></nav>
-    <div class="topbar-right">
-      <span id="drive-status" class="pill"></span>
-      <button id="refresh" class="ghost" title="Volver a leer Drive">Actualizar</button>
-    </div>
-  </header>
+  <div id="sprite"></div>
 
-  <div id="connect" class="empty" hidden>
-    <h2>Conecta Google Drive</h2>
-    <p class="muted">La web necesita permiso de lectura para listar y reproducir los vídeos.</p>
-    <a class="button" href="/auth/google">Conectar Google Drive</a>
+  <div class="shell">
+    <aside class="rail" aria-label="Navegación">
+      <a class="brand" href="#/">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor"/></svg>
+        <span>genvid</span>
+      </a>
+
+      <div class="rail-group">
+        <div class="rail-label">Modelos</div>
+        <nav id="model-nav" class="rail-list"></nav>
+      </div>
+
+      <div class="rail-group">
+        <div class="rail-label">Operación</div>
+        <nav class="rail-list">
+          <a href="#/actividad" data-view="actividad"><svg class="i"><use href="#i-history"/></svg>Actividad</a>
+          <a href="#/config" data-view="config"><svg class="i"><use href="#i-settings-2"/></svg>Configuración<span id="config-dot" class="dot-warn" hidden></span></a>
+        </nav>
+      </div>
+
+      <div class="rail-foot">
+        <div id="drive-pill" class="conn"><span class="conn-dot"></span><span class="conn-text">Conectando…</span></div>
+        <form method="post" action="/logout" id="logout-form"><button class="icon-btn" title="Cerrar sesión" aria-label="Cerrar sesión"><svg class="i"><use href="#i-log-out"/></svg></button></form>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <!-- Vista: vídeos de un modelo -->
+      <section class="view" id="view-videos" hidden>
+        <header class="page-head">
+          <div class="page-title">
+            <span class="model-swatch" id="model-swatch"></span>
+            <h1 id="model-title"></h1>
+            <span class="muted" id="model-sub"></span>
+          </div>
+          <div class="page-actions">
+            <div class="seg" id="account-filter" role="tablist" aria-label="Filtrar por cuenta"></div>
+            <button class="btn ghost" id="refresh" title="Volver a leer Drive"><svg class="i"><use href="#i-refresh-cw"/></svg><span>Actualizar</span></button>
+          </div>
+        </header>
+
+        <div class="strip-wrap">
+          <button class="strip-nav" data-dir="-1" aria-label="Días anteriores"><svg class="i"><use href="#i-chevron-left"/></svg></button>
+          <div class="strip" id="day-strip" role="tablist" aria-label="Días"><span class="strip-indicator" id="strip-indicator"></span></div>
+          <button class="strip-nav" data-dir="1" aria-label="Días siguientes"><svg class="i"><use href="#i-chevron-right"/></svg></button>
+        </div>
+
+        <div class="day-head">
+          <h2 id="day-title"></h2>
+          <div id="day-summary" class="day-summary"></div>
+        </div>
+
+        <div id="gen-banner" class="banner" hidden></div>
+        <div id="board" class="board" aria-live="polite"></div>
+        <div id="undated" class="undated"></div>
+      </section>
+
+      <!-- Vista: actividad -->
+      <section class="view" id="view-actividad" hidden>
+        <header class="page-head"><div class="page-title"><h1>Actividad</h1><span class="muted">Cada generación, revisión y reintento queda registrado aquí.</span></div></header>
+        <div id="activity" class="activity"></div>
+      </section>
+
+      <!-- Vista: configuración -->
+      <section class="view" id="view-config" hidden>
+        <header class="page-head"><div class="page-title"><h1>Configuración</h1><span class="muted">Qué está listo y qué falta para automatizar la generación.</span></div></header>
+        <div id="setup" class="setup"></div>
+      </section>
+
+      <!-- Drive sin conectar -->
+      <section class="view" id="view-connect" hidden>
+        <div class="connect">
+          <svg class="i i-xl"><use href="#i-hard-drive"/></svg>
+          <h1>Conecta Google Drive</h1>
+          <p class="muted">genvid lee las carpetas de cada modelo para mostrar los Reels por día y cuenta. Solo pide permiso de lectura.</p>
+          <a class="btn primary" href="/auth/google"><svg class="i"><use href="#i-link-2"/></svg>Conectar Google Drive</a>
+        </div>
+      </section>
+    </main>
   </div>
 
-  <main id="app" class="layout" hidden>
-    <aside class="days">
-      <h3>Días</h3>
-      <ul id="day-list"></ul>
-      <div id="undated" class="muted small"></div>
-    </aside>
-    <section class="content">
-      <div class="content-head">
-        <h2 id="day-title"></h2>
-        <span id="day-count" class="muted"></span>
+  <!-- Panel lateral de detalle -->
+  <div class="scrim" id="scrim" hidden></div>
+  <aside class="sheet" id="sheet" aria-hidden="true" aria-labelledby="sheet-title" role="dialog">
+    <header class="sheet-head">
+      <div>
+        <h2 id="sheet-title"></h2>
+        <div class="sheet-sub" id="sheet-where"></div>
       </div>
-      <div id="gen-notice" class="notice" hidden></div>
-      <div id="accounts"></div>
-    </section>
-  </main>
+      <button class="icon-btn" id="sheet-close" aria-label="Cerrar"><svg class="i"><use href="#i-x"/></svg></button>
+    </header>
+    <div class="sheet-body" id="sheet-body"></div>
+  </aside>
 
-  <template id="video-card">
-    <article class="card">
-      <video preload="none" controls playsinline></video>
-      <div class="card-body">
-        <div class="card-title"></div>
-        <div class="card-meta">
-          <span class="badge"></span>
-          <span class="muted small duration"></span>
-        </div>
-        <button class="generate" disabled>Generar con Higgsfield</button>
-      </div>
-    </article>
-  </template>
+  <div class="selbar" id="selbar" aria-hidden="true">
+    <span id="selbar-count"></span>
+    <button class="btn ghost" id="selbar-all">Seleccionar pendientes</button>
+    <button class="btn ghost" id="selbar-clear">Cancelar</button>
+    <button class="btn primary" id="selbar-go"><svg class="i"><use href="#i-sparkles"/></svg>Generar</button>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <script type="module" src="/app.js"></script>
 </body>

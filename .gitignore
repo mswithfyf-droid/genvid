@@ -37,3 +37,4 @@ config/models.json
 config/prompt.txt
 *.log
 .DS_Store
+config/quality.json
