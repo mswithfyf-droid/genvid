@@ -1,0 +1,5 @@
+{
+  "_comment": "Copia a config/quality.json cuando Richard y Álex definan los criterios. Mientras no exista, cada resultado pasa a revisión humana (Aprobar / Rechazar en la web).",
+  "version": "borrador",
+  "criteria": []
+}

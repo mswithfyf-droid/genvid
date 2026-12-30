@@ -1,0 +1,2 @@
+PENDIENTE: Richard facilitará el prompt único de la operación.
+Copia este archivo a config/prompt.txt y sustituye este texto por el prompt definitivo.
